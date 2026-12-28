@@ -1,0 +1,13 @@
+services:
+  jogo:
+    build: .
+    image: devaneio
+    restart: unless-stopped
+    ports:
+      - "${PORTA:-5079}:5079"
+    volumes:
+      # Packs novos aparecem na sala sem reconstruir nem reiniciar.
+      - ./Devaneio/packs:/app/packs:ro
+    environment:
+      # Só é preciso quando a tela é aberta por localhost: de dentro do contêiner não dá para descobrir o IP da máquina.
+      Devaneio__JoinHost: ${IP:-}

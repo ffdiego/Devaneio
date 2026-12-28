@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/.vite/
+Devaneio/wwwroot/
+.env

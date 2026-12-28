@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "Devaneio": {
+      "commandName": "Project",
+      "applicationUrl": "http://0.0.0.0:5079"
+    },
+    "Vite": {
+      "commandName": "Project",
+      "applicationUrl": "http://0.0.0.0:5079",
+      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+    }
+  }
+}

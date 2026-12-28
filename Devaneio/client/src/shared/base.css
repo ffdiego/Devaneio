@@ -1,0 +1,49 @@
+:root {
+  --night: #08191d;
+  --deep: #0f2f33;
+  --brass: #e3b45c;
+  --moonlight: #f6ecd2;
+  --mist: #9dbdb8;
+  --ember: #ff7a4d;
+  --display: 'Grenze Gotisch Variable', 'Grenze', serif;
+  --text: 'Grenze', Georgia, serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body, #root { height: 100%; }
+body { background: var(--night); color: var(--moonlight); font-family: var(--text); -webkit-font-smoothing: antialiased; font-variant-numeric: lining-nums; }
+h1, h2 { font-family: var(--display); font-weight: 500; line-height: 1; text-wrap: balance; }
+button, input { font: inherit; color: inherit; }
+
+.medallion {
+  position: relative; display: inline-grid; place-items: center; flex: none; width: 1em; height: 1em; border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, color-mix(in oklab, var(--tone) 26%, #0b2327), #071518 75%);
+  box-shadow: 0 0 0 .035em var(--tone), 0 0 0 .075em #071518, 0 0 0 .09em color-mix(in oklab, var(--tone) 45%, transparent);
+  transition: box-shadow .4s, filter .4s, opacity .4s;
+}
+.medallion svg { width: 62%; height: 62%; }
+.medallion.is-lit { box-shadow: 0 0 0 .05em var(--tone), 0 0 .45em .05em color-mix(in oklab, var(--tone) 65%, transparent); }
+.medallion.is-away { opacity: .4; filter: grayscale(.8); }
+
+.card { position: relative; aspect-ratio: 2 / 3; container-type: inline-size; perspective: 1200px; }
+.card-turn { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3, .1, .2, 1); }
+.card.is-down .card-turn { transform: rotateY(180deg); }
+.card-face, .card-back { position: absolute; inset: 0; overflow: hidden; border-radius: 6cqw; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.card-face { background: #0b2024; border: 2.5cqw solid var(--moonlight); box-shadow: 0 3cqw 9cqw #0009; }
+.card-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.card-face img.fills { object-fit: cover; }
+.card-face .card-haze { object-fit: cover; filter: blur(12px) brightness(.55); transform: scale(1.2); }
+.card-back { transform: rotateY(180deg); display: grid; color: var(--brass); background: radial-gradient(circle, #14474a, #0a2429 75%); box-shadow: 0 3cqw 9cqw #0009; }
+
+.moon { position: relative; display: grid; place-items: center; width: 1em; height: 1em; }
+.moon svg { position: absolute; inset: 0; overflow: visible; }
+.moon-dark { fill: #0c262b; }
+.moon-lit { fill: var(--moonlight); filter: drop-shadow(0 0 5px #f6ecd2aa); }
+.moon-ring { fill: none; stroke: var(--brass); stroke-width: 1; stroke-dasharray: 1 5; }
+.moon strong { position: relative; font: 600 .42em / 1 var(--text); color: var(--moonlight); text-shadow: 0 0 .3em #000, 0 0 .15em #000, 0 0 .6em #000; font-variant-numeric: lining-nums tabular-nums; }
+.moon.is-urgent .moon-lit { fill: var(--ember); }
+.moon.is-urgent .moon-ring { stroke: var(--ember); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
