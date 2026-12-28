@@ -23,11 +23,17 @@ public sealed class PackFolder(IOptions<GameSettings> settings, IWebHostEnvironm
             .OrderBy(folder => folder.Name, StringComparer.OrdinalIgnoreCase)
             .Select(folder => new Pack(folder.Name,
             [
-                .. folder.EnumerateFiles().Where(file => !file.Name.StartsWith('.') && ImageTypes.ContainsKey(file.Extension))
+                .. folder.EnumerateFiles().Where(IsCard)
                     .Select(file => $"{folder.Name}/{file.Name}").Order(StringComparer.Ordinal),
             ]))
             .Where(pack => pack.Cards.Length > 0),
     ];
+
+    /// <summary>`back.jpg` é o verso do pack e não entra no baralho.</summary>
+    private static bool IsCard(FileInfo file) =>
+        !file.Name.StartsWith('.')
+        && ImageTypes.ContainsKey(file.Extension)
+        && !Path.GetFileNameWithoutExtension(file.Name).Equals("back", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Só imagens: outro arquivo que esteja na pasta não sai do servidor.</summary>
     public StaticFileOptions StaticFiles() => new()

@@ -6,3 +6,4 @@ Devaneio/wwwroot/
 .env
 # Cartas de jogo comercial: ficam só na máquina de quem joga, porque o repositório é público.
 Devaneio/packs/[dD]ixit*/
+temp/
