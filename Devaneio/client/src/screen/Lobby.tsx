@@ -1,16 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { QRCodeSVG } from 'qrcode.react';
 import { Medallion } from '../shared/Medallion';
 import type { GameView } from '../shared/protocol';
 import { findPlayer } from '../shared/protocol';
+import { JoinCode, joinUrl } from './Invite';
 import { Rings } from './Rings';
-
-/** O QR code precisa do endereço da máquina na rede: `localhost` só existe para ela mesma. */
-function joinUrl(joinHost: string | null) {
-  const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-  const host = isLocal && joinHost ? joinHost : location.hostname;
-  return `${location.protocol}//${host}${location.port ? `:${location.port}` : ''}/jogar`;
-}
 
 export function Lobby({ view, joinHost }: { view: GameView; joinHost: string | null }) {
   const url = joinUrl(joinHost);
@@ -21,7 +14,7 @@ export function Lobby({ view, joinHost }: { view: GameView; joinHost: string | n
       <section className="lobby-invite">
         <h1>Devaneio</h1>
         <p>Aponte a câmera para entrar</p>
-        <div className="qr"><QRCodeSVG value={url} size={512} marginSize={2} bgColor="#f6ecd2" fgColor="#08191d" /></div>
+        <JoinCode joinHost={joinHost} />
         <p className="lobby-url">{url.replace(/^https?:\/\//, '')}</p>
       </section>
       <section className="circle">

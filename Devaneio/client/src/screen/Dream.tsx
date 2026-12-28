@@ -29,12 +29,13 @@ export function Dreaming({ view }: { view: GameView }) {
 /** A dica apareceu; cada carta escolhida cai virada na frente de quem a jogou. */
 export function Disguise({ view }: { view: GameView }) {
   const narrator = findPlayer(view, view.narratorId);
+  const playing = view.players.filter(player => !player.waiting);
   return (
     <div className="disguise">
       <Clue view={view} big />
-      <p className="hint">Escolham, da própria mão, {view.players.length === 3 ? 'duas cartas que combinem' : 'uma carta que combine'} com o sonho de {narrator?.name}</p>
+      <p className="hint">Escolham, da própria mão, {playing.length === 3 ? 'duas cartas que combinem' : 'uma carta que combine'} com o sonho de {narrator?.name}</p>
       <div className="spread">
-        {view.players.map(player => {
+        {playing.map(player => {
           const played = player.ready || player.id === view.narratorId;
           return (
             <div key={player.id} className="spread-seat">

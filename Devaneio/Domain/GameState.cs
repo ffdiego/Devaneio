@@ -60,6 +60,7 @@ public sealed record Pacing(
 /// <param name="AwaySince">Desde quando está sem conexão; nulo para quem está conectado.</param>
 public sealed record Player(string Id, string Name, string Icon, int Score, ImmutableArray<string> Hand, DateTimeOffset? AwaySince);
 
+/// <param name="PlayerIds">Quem joga esta rodada. Quem chega depois da dica espera a próxima.</param>
 /// <param name="Played">Cartas que cada jogador pôs na rodada, inclusive o narrador.</param>
 /// <param name="Table">Cartas na mesa, já embaralhadas e numeradas.</param>
 /// <param name="Votes">Jogador → número da carta em que votou.</param>
@@ -68,6 +69,7 @@ public sealed record Player(string Id, string Name, string Icon, int Score, Immu
 public sealed record Round(
     int Number,
     string NarratorId,
+    ImmutableArray<string> PlayerIds,
     string Clue,
     ImmutableDictionary<string, ImmutableArray<string>> Played,
     ImmutableArray<TableCard> Table,

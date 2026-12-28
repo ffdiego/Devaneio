@@ -32,7 +32,7 @@ export function useSound(view: GameView | null) {
     const now = table.ctx.currentTime + .02;
     const readyCount = (state: GameView) => state.players.filter(player => player.ready).length;
 
-    if (view.phase === 'Lobby' && view.players.length > before.players.length) sounds.join(table, now, view.players.length);
+    if (view.players.length > before.players.length) sounds.join(table, now, view.players.length);
     if (view.phase === before.phase && view.phase === 'Disguise' && readyCount(view) > readyCount(before)) sounds.card(table, now, readyCount(view));
     if (view.phase === before.phase && view.phase === 'Vote' && readyCount(view) > readyCount(before)) sounds.voted(table, now, readyCount(view));
 

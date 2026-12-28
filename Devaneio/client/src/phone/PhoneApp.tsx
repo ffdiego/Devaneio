@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
-import { Medallion } from '../shared/Medallion';
 import { Moon } from '../shared/Moon';
 import { type Command, type Hello, type PlayerGameView, findPlayer } from '../shared/protocol';
 import { useGameSocket } from '../shared/useGameSocket';
+import { IconPicker, MyMedallion } from './IconPicker';
 import { JoinForm } from './JoinForm';
 import { LeaderMenu } from './LeaderMenu';
 import { Lobby } from './Lobby';
@@ -40,7 +40,7 @@ function Game({ view, notice, offline, send }: { view: PlayerGameView; notice: s
   return (
     <main className="phone">
       <header className="top">
-        <Medallion player={me} />
+        <MyMedallion view={view} send={send} />
         <b>{me.name}</b>
         {view.phase !== 'Lobby' && <span className="top-score">{me.score} {me.score === 1 ? 'ponto' : 'pontos'}</span>}
         {['Clue', 'Disguise', 'Vote'].includes(view.phase) && <Moon view={view} />}
@@ -59,6 +59,18 @@ function Game({ view, notice, offline, send }: { view: PlayerGameView; notice: s
 function turnOf(view: PlayerGameView, send: Send) {
   const narrator = findPlayer(view, view.narratorId);
   const narrating = view.narratorId === view.you.id;
+  if (findPlayer(view, view.you.id)?.waiting) {
+    return {
+      key: 'latecomer',
+      body: (
+        <div className="waiting">
+          <h2>Você entra na próxima rodada</h2>
+          <p className="calm">Acompanhe esta pela tela e escolha seu ícone.</p>
+          <IconPicker view={view} send={send} />
+        </div>
+      ),
+    };
+  }
   switch (view.phase) {
     case 'Lobby': return { key: 'lobby', body: <Lobby view={view} send={send} /> };
     case 'Clue':

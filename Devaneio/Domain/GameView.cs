@@ -36,7 +36,7 @@ public sealed record GameView(
         var revealed = round is null ? [] : round.RevealOrder.Take(round.Revealed).ToHashSet();
         return new(
             state.Phase,
-            [.. state.Players.Select(player => new PlayerView(player.Id, player.Name, player.Icon, player.Score, player.AwaySince is not null, IsReady(state, player.Id)))],
+            [.. state.Players.Select(player => new PlayerView(player.Id, player.Name, player.Icon, player.Score, player.AwaySince is not null, IsReady(state, player.Id), GameRules.IsWaiting(state, player.Id)))],
             state.LeaderId,
             round?.NarratorId,
             round?.Number ?? 0,
@@ -60,9 +60,10 @@ public sealed record GameView(
     private static YouView ForYou(GameState state, Player you) => new(
         you.Id,
         you.Hand,
-        GameRules.CardsToPlay(state),
+        GameRules.CardsToPlay(state.Round?.PlayerIds.Length ?? state.Players.Length),
         state.Round?.Played.GetValueOrDefault(you.Id) is { IsDefault: false } played ? played : [],
-        state.Round?.Votes.TryGetValue(you.Id, out var vote) == true ? vote : null);
+        state.Round?.Votes.TryGetValue(you.Id, out var vote) == true ? vote : null,
+        GameRules.CanChooseIcon(state, you.Id));
 
     private static bool IsReady(GameState state, string id) => state.Phase switch
     {
@@ -72,9 +73,10 @@ public sealed record GameView(
     };
 }
 
-public sealed record PlayerView(string Id, string Name, string Icon, int Score, bool Away, bool Ready);
+/// <param name="Waiting">Chegou no meio da rodada e joga a partir da próxima.</param>
+public sealed record PlayerView(string Id, string Name, string Icon, int Score, bool Away, bool Ready, bool Waiting);
 public sealed record PackView(string Id, int Count, bool Selected);
 /// <param name="Truth">De quem é e quem votou; nulo até a carta ser revelada.</param>
 public sealed record TableCardView(int Number, string Card, CardTruth? Truth);
 public sealed record CardTruth(string OwnerId, bool IsNarrator, IReadOnlyList<string> VoterIds);
-public sealed record YouView(string Id, IReadOnlyList<string> Hand, int CardsToPlay, IReadOnlyList<string> Played, int? Vote);
+public sealed record YouView(string Id, IReadOnlyList<string> Hand, int CardsToPlay, IReadOnlyList<string> Played, int? Vote, bool CanChooseIcon);

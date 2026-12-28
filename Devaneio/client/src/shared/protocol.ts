@@ -10,6 +10,8 @@ export interface Player {
   score: number;
   away: boolean;
   ready: boolean;
+  /** Chegou no meio da rodada e joga a partir da próxima. */
+  waiting: boolean;
 }
 
 export interface Pack { id: string; count: number; selected: boolean }
@@ -43,6 +45,7 @@ export interface You {
   cardsToPlay: number;
   played: string[];
   vote: number | null;
+  canChooseIcon: boolean;
 }
 export interface PlayerGameView extends GameView { you: You }
 

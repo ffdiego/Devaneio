@@ -23,7 +23,7 @@ internal sealed class Table
 
     public Round Round => State.Round!;
     public string Narrator => Round.NarratorId;
-    public string[] Others => [.. State.Players.Select(player => player.Id).Where(id => id != Narrator)];
+    public string[] Others => [.. Round.PlayerIds.Where(id => id != Narrator)];
     public int NumberOf(string owner) => Round.Table.First(card => card.OwnerId == owner).Number;
     public ImmutableArray<string> HandOf(string id) => State.Find(id)!.Hand;
 
@@ -32,7 +32,7 @@ internal sealed class Table
     public Table Wait(double seconds) { Now = Now.AddSeconds(seconds); return Do(now => new Tick(now)); }
 
     public Table GiveClue(string clue = "saudade") => Do(now => new GiveClue(now, Narrator, HandOf(Narrator)[0], clue));
-    public Table Play(string id) => Do(now => new PlayCards(now, id, HandOf(id)[..GameRules.CardsToPlay(State)]));
+    public Table Play(string id) => Do(now => new PlayCards(now, id, HandOf(id)[..GameRules.CardsToPlay(Round.PlayerIds.Length)]));
     public Table Vote(string id, string owner) => Do(now => new CastVote(now, id, NumberOf(owner)));
 
     public Table ToVote()

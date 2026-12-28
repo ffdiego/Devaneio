@@ -1,6 +1,5 @@
-import type { CSSProperties } from 'react';
-import { Icon, iconColor, icons } from '../shared/icons';
 import { type PlayerGameView, findPlayer } from '../shared/protocol';
+import { IconPicker } from './IconPicker';
 import type { Send } from './PhoneApp';
 
 export function Lobby({ view, send }: { view: PlayerGameView; send: Send }) {
@@ -9,18 +8,7 @@ export function Lobby({ view, send }: { view: PlayerGameView; send: Send }) {
     <>
       <section>
         <h2>Escolha seu ícone</h2>
-        <div className="icons">
-          {Object.entries(icons).map(([key, icon]) => {
-            const owner = view.players.find(player => player.icon === key);
-            const mine = owner?.id === view.you.id;
-            return (
-              <button key={key} className={mine ? 'is-mine' : ''} style={{ '--tone': iconColor(key) } as CSSProperties} disabled={!!owner && !mine} aria-pressed={mine} onClick={() => send({ type: 'icon', icon: key })}>
-                <Icon name={key} />
-                <span>{owner && !mine ? owner.name : icon.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <IconPicker view={view} send={send} />
       </section>
       {isLeader ? <LeaderOptions view={view} send={send} /> : <p className="calm">{findPlayer(view, view.leaderId)?.name} escolhe os packs e começa a partida.</p>}
     </>

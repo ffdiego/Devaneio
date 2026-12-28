@@ -53,8 +53,9 @@ Na tela grande, abra `http://IP-DA-MAQUINA:5079`. Por `localhost`, o QR code sai
 
 Além disso, cada voto numa carta que não é do narrador dá 1 ponto a quem a pôs. Quem não votou não ganha os pontos do voto.
 
-### Prazos e quedas
+### Chegar no meio e cair
 
+- Dá para entrar com a partida em andamento, pelo QR code no canto da tela. A pessoa começa com 0 pontos e joga já nesta rodada, se a dica ainda não saiu, ou na próxima. O limite é de 10 jogadores, e os packs da partida precisam ter cartas para mais um.
 - O narrador que deixa o tempo acabar passa a vez, sem pontos para ninguém.
 - Quem não escolhe carta a tempo joga uma ao acaso.
 - Quem cai volta sozinho ao reabrir a página. Depois de 30 segundos fora, a partida deixa de esperar por essa pessoa.

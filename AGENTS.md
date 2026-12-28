@@ -13,11 +13,12 @@ Este arquivo registra as decisões. Não invente regras de jogo para preencher l
 - Na revelação, as imagens aparecem uma a uma com quem votou em cada uma, e a do narrador é a última.
 - As imagens são servidas pelo servidor, a partir de `packs/<nome>/`. Os packs da partida são escolhidos na sala. A curadoria das obras fica para depois.
 - Visual meio místico, com animações de acordo.
+- Dá para entrar com a partida em andamento, com 0 pontos. Até a dica sair, a pessoa joga já nesta rodada; depois, espera a próxima (`Round.PlayerIds` diz quem joga).
 
 ## Hipóteses, ainda não confirmadas
 
 - Pontuação, tamanho da mão e duas cartas por pessoa com 3 jogadores seguem as regras conhecidas de Dixit. Vence quem chega a 30, em vez de o fim ser o do baralho, que é reembaralhado.
-- De 3 a 10 jogadores; ninguém entra depois do início.
+- De 3 a 10 jogadores.
 - A dica é escrita no celular, com até 80 letras.
 - Quem entrou primeiro lidera a sala; se cair, a próxima pessoa assume até a primeira voltar.
 - 90 segundos para pensar. Narrador que estoura passa a vez; quem não escolhe carta joga ao acaso; quem não vota não ganha os pontos do voto.

@@ -250,7 +250,7 @@ public class GameReducerTests
         for (var round = 0; table.State.Phase != Phase.Finished; round++)
         {
             Assert.True(round < 200);
-            Assert.All(table.State.Players, player => Assert.Equal(GameRules.HandSize(table.State), player.Hand.Length));
+            Assert.All(table.State.Players, player => Assert.Equal(GameRules.HandSize(players), player.Hand.Length));
             Assert.Equal(cards, table.State.Players.SelectMany(player => player.Hand).Concat(table.State.DrawPile).Concat(table.State.DiscardPile).Distinct().Count());
             table.ToVote();
             var others = table.Others;
@@ -271,5 +271,56 @@ public class GameReducerTests
         table.Do(now => new Finish(now, "ana"));
         Assert.Equal(Phase.Finished, table.State.Phase);
         Assert.All(table.State.Players, player => Assert.Equal(0, player.Score));
+    }
+
+    [Fact]
+    public void Quem_chega_antes_da_dica_ja_joga_a_rodada()
+    {
+        var table = Table.Started(4).Do(now => new Enter(now, "nina", "Nina"));
+        Assert.Equal((0, 6), (table.State.Find("nina")!.Score, table.HandOf("nina").Length));
+        table.GiveClue();
+        Assert.Null(table.WhyNot(now => new PlayCards(now, "nina", [table.HandOf("nina")[0]])));
+        foreach (var id in table.Others) table.Play(id);
+        Assert.Equal(5, table.Wait(2).Round.Table.Length);
+    }
+
+    [Fact]
+    public void Quem_chega_depois_da_dica_espera_sem_travar_e_joga_a_proxima()
+    {
+        var table = Table.Started(4).GiveClue().Do(now => new Enter(now, "nina", "Nina"));
+        Assert.Contains("próxima rodada", table.WhyNot(now => new PlayCards(now, "nina", ["x"])));
+        Assert.True(GameView.ForPlayer(table.State, "nina", table.Now)!.Players.Last().Waiting);
+        Assert.Equal("star", table.Do(now => new ChooseIcon(now, "nina", "star")).State.Find("nina")!.Icon);
+        foreach (var id in table.Others) table.Play(id);
+        table.Wait(2);
+        Assert.Equal((Phase.Vote, 4), (table.State.Phase, table.Round.Table.Length));
+        Assert.Contains("próxima rodada", table.WhyNot(now => new CastVote(now, "nina", 1)));
+        table.ToScores([.. table.Others.Select(id => (id, table.Narrator))]).Wait(13);
+        Assert.Equal((Phase.Clue, 6), (table.State.Phase, table.HandOf("nina").Length));
+        Assert.Equal(5, table.ToVote().Round.Table.Length);
+    }
+
+    [Theory]
+    [InlineData(true), InlineData(false)]
+    public void De_tres_para_quatro_as_regras_mudam_so_entre_rodadas(bool beforeClue)
+    {
+        var table = Table.Started(3, cards: 28);
+        if (!beforeClue) table.GiveClue();
+        table.Do(now => new Enter(now, "nina", "Nina"));
+        if (beforeClue) table.GiveClue();
+        foreach (var id in table.Others) table.Play(id);
+        Assert.Equal(beforeClue ? 4 : 5, table.Wait(2).Round.Table.Length);
+        table.ToScores([.. table.Others.Select(id => (id, table.Narrator))]).Wait(13);
+        Assert.All(table.State.Players, player => Assert.Equal(6, player.Hand.Length));
+        Assert.Equal(4, table.ToVote().Round.Table.Length);
+        Assert.Equal(28, table.State.Players.SelectMany(player => player.Hand).Concat(table.State.DrawPile).Concat(table.State.DiscardPile).Concat(table.Round.Table.Select(card => card.Card)).Distinct().Count());
+    }
+
+    [Fact]
+    public void Nao_entra_mais_gente_do_que_as_cartas_ou_a_sala_comportam()
+    {
+        Assert.Contains("não têm cartas", Table.Started(4, cards: 34).WhyNot(now => new Enter(now, "nina", "Nina")));
+        Assert.Null(Table.Started(4, cards: 35).WhyNot(now => new Enter(now, "nina", "Nina")));
+        Assert.Contains("cheia", Table.Started(10).WhyNot(now => new Enter(now, "nina", "Nina")));
     }
 }

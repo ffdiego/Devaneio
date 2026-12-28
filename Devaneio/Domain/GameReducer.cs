@@ -58,7 +58,7 @@ public static class GameReducer
     /// <summary>Quando ninguém mais falta, encurta o prazo em vez de fechar na hora: dá tempo de ver a última carta chegar.</summary>
     private static GameState CloseWhenAllReady(GameState state, Func<string, bool> isReady, DateTimeOffset at)
     {
-        var waiting = state.Players.Any(player => player.Id != state.Round!.NarratorId && !isReady(player.Id) && !GameRules.IsGone(state, player, at));
+        var waiting = state.Players.Any(player => player.Id != state.Round!.NarratorId && !isReady(player.Id) && !GameRules.IsWaiting(state, player.Id) && !GameRules.IsGone(state, player, at));
         var closing = at.AddSeconds(state.Pacing.ClosingSeconds);
         return waiting || state.Deadline <= closing ? state : state with { Deadline = closing };
     }
@@ -76,14 +76,18 @@ public static class GameReducer
 
     private static GameState EnterRoom(GameState state, Enter enter)
     {
-        if (state.Find(enter.PlayerId) is null)
-        {
-            var icon = GameRules.Icons.First(icon => state.Players.All(player => player.Icon != icon));
-            return state with { Players = state.Players.Add(new(enter.PlayerId, enter.Name, icon, 0, [], null)) };
-        }
         // Se a sala inteira caiu, o prazo parou enquanto não havia ninguém.
-        var pause = state.LeaderId is null ? enter.At - state.Players.Max(player => player.AwaySince!.Value) : TimeSpan.Zero;
-        return WithPlayer(state, enter.PlayerId, player => player with { AwaySince = null }) with { Since = state.Since + pause, Deadline = state.Deadline + pause };
+        if (state.LeaderId is null && !state.Players.IsEmpty)
+        {
+            var pause = enter.At - state.Players.Max(player => player.AwaySince!.Value);
+            state = state with { Since = state.Since + pause, Deadline = state.Deadline + pause };
+        }
+        if (state.Find(enter.PlayerId) is not null) return WithPlayer(state, enter.PlayerId, player => player with { AwaySince = null });
+
+        var icon = GameRules.Icons.First(icon => state.Players.All(player => player.Icon != icon));
+        state = state with { Players = state.Players.Add(new(enter.PlayerId, enter.Name, icon, 0, [], null)) };
+        // Enquanto a dica não sai, ninguém jogou nada: quem chega já entra nesta rodada.
+        return state.Phase == Phase.Clue ? Refill(state with { Round = state.Round! with { PlayerIds = state.Round.PlayerIds.Add(enter.PlayerId) } }) : state;
     }
 
     private static GameState Deal(GameState state, Start start)
@@ -96,13 +100,13 @@ public static class GameReducer
         {
             DrawPile = deck,
             DiscardPile = [],
-            Round = EmptyRound(0, before),
+            Round = EmptyRound(0, before, []),
             Seed = random.Next(),
         }, start.At);
     }
 
-    private static Round EmptyRound(int number, string narratorId) =>
-        new(number, narratorId, "", ImmutableDictionary<string, ImmutableArray<string>>.Empty, [], ImmutableDictionary<string, int>.Empty, [], 0, []);
+    private static Round EmptyRound(int number, string narratorId, ImmutableArray<string> playerIds) =>
+        new(number, narratorId, playerIds, "", ImmutableDictionary<string, ImmutableArray<string>>.Empty, [], ImmutableDictionary<string, int>.Empty, [], 0, []);
 
     private static GameState NextRound(GameState state, DateTimeOffset at)
     {
@@ -112,7 +116,7 @@ public static class GameReducer
         var narrator = order.FirstOrDefault(player => !GameRules.IsGone(state, player, at)) ?? order[0];
         // Se o narrador deixou o tempo passar, ninguém jogou nada: a rodada muda de mãos com o mesmo número.
         var number = round.Played.IsEmpty && round.Number > 0 ? round.Number : round.Number + 1;
-        var discarded = state with { DiscardPile = [.. state.DiscardPile, .. round.Played.Values.SelectMany(cards => cards)], Round = EmptyRound(number, narrator.Id) };
+        var discarded = state with { DiscardPile = [.. state.DiscardPile, .. round.Played.Values.SelectMany(cards => cards)], Round = EmptyRound(number, narrator.Id, [.. state.Players.Select(player => player.Id)]) };
         return GoTo(Refill(discarded), Phase.Clue, at, state.Options.ThinkSeconds);
     }
 
@@ -120,7 +124,8 @@ public static class GameReducer
     {
         foreach (var player in state.Players)
         {
-            var missing = GameRules.HandSize(state) - player.Hand.Length;
+            // De três para quatro jogadores a mão diminui: quem tem uma a mais só não compra.
+            var missing = Math.Max(0, GameRules.HandSize(state.Players.Length) - player.Hand.Length);
             if (state.DrawPile.Length < missing)
             {
                 var random = new Random(state.Seed);
@@ -148,8 +153,8 @@ public static class GameReducer
     {
         var random = new Random(state.Seed);
         // Quem está na partida mas não escolheu a tempo joga ao acaso; quem sumiu fica fora da rodada.
-        foreach (var player in state.Players.Where(player => !state.Round!.Played.ContainsKey(player.Id) && !GameRules.IsGone(state, player, at)))
-            state = Play(state, player.Id, Shuffled(player.Hand, random)[..GameRules.CardsToPlay(state)]);
+        foreach (var player in state.Players.Where(player => !state.Round!.Played.ContainsKey(player.Id) && !GameRules.IsWaiting(state, player.Id) && !GameRules.IsGone(state, player, at)))
+            state = Play(state, player.Id, Shuffled(player.Hand, random)[..GameRules.CardsToPlay(state.Round!.PlayerIds.Length)]);
 
         if (state.Round!.Played.Count < 2) return NextRound(state, at);
         var cards = Shuffled(state.Round.Played.OrderBy(played => played.Key).SelectMany(played => played.Value.Select(card => (Card: card, Owner: played.Key))), random);

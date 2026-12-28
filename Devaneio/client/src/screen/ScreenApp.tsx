@@ -1,11 +1,13 @@
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { useMemo } from 'react';
+import { Medallion } from '../shared/Medallion';
 import { Moon } from '../shared/Moon';
 import type { GameView, Hello } from '../shared/protocol';
 import { useGameSocket } from '../shared/useGameSocket';
 import { CardTable } from './CardTable';
 import { Disguise, Dreaming } from './Dream';
 import { Finale } from './Finale';
+import { JoinCode } from './Invite';
 import { Lobby } from './Lobby';
 import { Mist } from './Mist';
 import { Scores } from './Scores';
@@ -43,9 +45,33 @@ export function ScreenApp() {
           )}
         </AnimatePresence>
       </LayoutGroup>
-      {view && ['Clue', 'Disguise', 'Vote'].includes(view.phase) && <div className="corner"><Moon view={view} /></div>}
+      {view && ['Clue', 'Disguise', 'Vote'].includes(view.phase) && (
+        <>
+          <div className="corner"><Moon view={view} /></div>
+          <Latecomers view={view} joinHost={joinHost} />
+        </>
+      )}
       {!soundReady && <p className="sound-hint">Clique em qualquer lugar para ligar o som</p>}
       {status === 'reconnecting' && <div className="offline" role="alert"><h1>O sonho se desfez</h1><p>Sem conexão com o servidor. Tentando de novo…</p></div>}
     </main>
+  );
+}
+
+const maxPlayers = 10;
+
+/** Dá para entrar com a partida em andamento: o convite fica no canto, com quem já chegou e espera a próxima rodada. */
+function Latecomers({ view, joinHost }: { view: GameView; joinHost: string | null }) {
+  const waiting = view.players.filter(player => player.waiting);
+  return (
+    <aside className="latecomers">
+      {view.players.length < maxPlayers && <><JoinCode joinHost={joinHost} /><small>Entre no jogo</small></>}
+      <AnimatePresence>
+        {waiting.map(player => (
+          <motion.div key={player.id} initial={{ opacity: 0, scale: .3 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
+            <Medallion player={player} /><b>{player.name}</b><small>na próxima</small>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </aside>
   );
 }

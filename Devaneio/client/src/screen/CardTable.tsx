@@ -33,7 +33,7 @@ export function CardTable({ view }: { view: GameView }) {
       </div>
       {view.phase === 'Vote' && (
         <footer className="voters">
-          {view.players.filter(player => player.id !== view.narratorId).map(player => (
+          {view.players.filter(player => player.id !== view.narratorId && !player.waiting).map(player => (
             <span key={player.id} className={player.ready ? 'has-voted' : ''}><Medallion player={player} lit={player.ready} /></span>
           ))}
           <p>Qual é a carta do sonho? Votem pelo celular</p>
@@ -67,7 +67,7 @@ function Spotlight({ view, card, truth }: { view: GameView; card: TableCard; tru
   const step = useTimeline([...truth.voterIds.map((_, i) => 1000 + i * 800), afterVotes + (truth.isNarrator ? 900 : 300)], card.number);
   const owned = step > votes;
   const owner = findPlayer(view, truth.ownerId);
-  const voters = view.players.length - 1;
+  const voters = view.players.filter(player => !player.waiting).length - 1;
   return (
     <motion.div className={`spotlight${truth.isNarrator ? ' is-narrator' : ''}${owned ? ' is-owned' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .4 }}>
       {truth.isNarrator && <div className="rays" />}
