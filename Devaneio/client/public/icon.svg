@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Devaneio</title>
+  <defs>
+    <radialGradient id="night" cx=".5" cy=".42" r=".75"><stop stop-color="#17565a"/><stop offset="1" stop-color="#08191d"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#night)"/>
+  <path d="M52 316C136 156 376 156 460 316 376 476 136 476 52 316Z" fill="#08191d" stroke="#e3b45c" stroke-width="30" stroke-linejoin="round"/>
+  <path d="M146 164L114 115M256 130L256 60M366 164L398 115" stroke="#e3b45c" stroke-width="28" stroke-linecap="round"/>
+  <path d="M250 208A84 84 0 1 0 328 324A70 70 0 1 1 250 208Z" fill="#f6ecd2" transform="translate(6 24)"/>
+</svg>

@@ -1,3 +1,5 @@
+<img src="Devaneio/client/public/icon.svg" width="112" alt="Ícone do Devaneio: um olho com a lua crescente na íris">
+
 # Devaneio
 
 Jogo de imagens e dicas para uma tela grande e celulares na mesma rede. Em cada rodada, alguém narra: escolhe uma carta da mão e dá uma dica. Os outros põem cartas que combinem com a dica, tudo é embaralhado na mesa, e cada um tenta descobrir qual era a do narrador.

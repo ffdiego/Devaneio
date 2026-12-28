@@ -13,7 +13,7 @@
     <!-- As imagens vão junto na publicação. -->
     <Content Include="packs/**" CopyToPublishDirectory="PreserveNewest" />
     <ClientPackages Include="client/package.json;client/package-lock.json" />
-    <ClientSource Include="client/src/**;client/index.html;client/vite.config.ts;client/tsconfig.json;@(ClientPackages)" />
+    <ClientSource Include="client/src/**;client/public/**;client/index.html;client/vite.config.ts;client/tsconfig.json;@(ClientPackages)" />
   </ItemGroup>
 
   <!-- `dotnet run` também monta as telas. Cada etapa só roda se seus arquivos mudaram; -p:SkipClient=true pula as duas. -->
